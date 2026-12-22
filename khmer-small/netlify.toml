@@ -7,9 +7,8 @@
 # Vite env vars injected at build time (override these in the Netlify UI as needed)
 [build.environment]
   NODE_VERSION = "22"
-  VITE_USE_MOCK = "true"
-  VITE_API_URL = "http://localhost:8000/api"
-
+  VITE_USE_MOCK = "false"
+  VITE_API_URL = "https://ecommerce-4mxf.onrender.com"
 # SPA fallback: serve index.html for client-side routes so deep links/refreshes
 # don't 404. Existing static files (e.g. /assets/*) are served first by Netlify.
 [[redirects]]
