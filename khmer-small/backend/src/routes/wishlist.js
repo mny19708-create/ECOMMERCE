@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { query } from '../config/db.js';
+import { requireAuth } from '../middleware/auth.js';
+import { AppError, asyncHandler, idParams, sendData } from '../utils/http.js';
+const router=Router();
+idParams(router, 'productId');router.use(requireAuth);
+router.get('/',asyncHandler(async(req,res)=>{const r=await query(`SELECT p.id AS product_id,p.category_id,p.product_name,p.description,p.price,p.stock_quantity,p.discount_percent,p.image_url,p.sold_count,p.average_rating FROM wishlist_items w JOIN products p ON p.id=w.product_id WHERE w.user_id=$1 AND p.is_active=TRUE ORDER BY w.created_at DESC`,[req.user.id]);sendData(res,r.rows);}));
+router.post('/',asyncHandler(async(req,res)=>{const {productId}=z.object({productId:z.coerce.number().int().positive()}).parse(req.body);const p=await query('SELECT id FROM products WHERE id=$1 AND is_active=TRUE',[productId]);if(!p.rowCount)throw new AppError(404,'រកមិនឃើញផលិតផល');await query('INSERT INTO wishlist_items(user_id,product_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[req.user.id,productId]);sendData(res,{added:true},201);}));
+router.delete('/:productId',asyncHandler(async(req,res)=>{await query('DELETE FROM wishlist_items WHERE user_id=$1 AND product_id=$2',[req.user.id,req.params.productId]);sendData(res,{deleted:true});}));
+export default router;
