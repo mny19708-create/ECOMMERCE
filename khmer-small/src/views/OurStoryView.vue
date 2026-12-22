@@ -8,26 +8,14 @@
       <!-- Header -->
       <header class="hero">
         <p class="hero-kicker">អំពីយើង</p>
-        <h1 class="hero-title">
-          <span class="line"><span class="line-in">ប្រវត្តិរឿងរ៉ាវ</span></span>
-          <span class="line"><span class="line-in l2">និងបេសកកម្មរបស់យើង</span></span>
-        </h1>
+        <h1 class="hero-title">{{ cms.story.title }}</h1>
         <div class="hero-rule" aria-hidden="true"></div>
       </header>
 
       <!-- Story -->
       <section class="story-body reveal">
-        <p class="lead">
-          វេទិកា
-          <strong>Khmer Handmade &amp; Souvenir (ខ្មែរសព្វសារពើ)</strong>
-          ត្រូវបានបង្កើតឡើងក្នុងគោលបំណងលើកស្ទួយ
-          និងផ្សព្វផ្សាយផលិតផលសិប្បកម្ម ក្រមា គ្រឿងទេស
-          ព្រមទាំងផលិតផលសម្រស់ធម្មជាតិរបស់ប្រជាសហគមន៍ខ្មែរយើង។
-        </p>
-        <p class="body">
-          ពួកយើងប្តេជ្ញាចិត្តក្នុងការនាំយកស្នាដៃដ៏វិសេសវិសាលពីគ្រប់តំបន់ក្នុងព្រះរាជាណាចក្រកម្ពុជា
-          មកកាន់ទីផ្សារឌីជីថល ដើម្បីជួយទ្រទ្រង់ជីវភាពប្រជាសហគមន៍
-          និងរក្សាទុករក្សាស្នាដៃបុរាណ។
+        <p v-for="(paragraph, index) in storyParagraphs" :key="index" :class="index === 0 ? 'lead' : 'body'">
+          {{ paragraph }}
         </p>
       </section>
 
@@ -82,7 +70,19 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onBeforeUnmount } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import { loadCmsContent, createCmsContent } from '@/services/cmsService'
+
+const cms = ref(createCmsContent())
+const storyParagraphs = computed(() => cms.value.story.content.split(/\n+/).filter(Boolean))
+
+const loadCms = async () => {
+  try {
+    cms.value = await loadCmsContent()
+  } catch (error) {
+    console.error('Failed to load story CMS content:', error)
+  }
+}
 
 const crafts = [
   { name: 'ក្រមា', note: 'ត្បាញដោយដៃ ពីអ្នកត្បាញតាមតំបន់' },
@@ -106,6 +106,7 @@ const loopRev = computed(() => [...partners].reverse().concat([...partners].reve
 
 let io
 onMounted(() => {
+  loadCms()
   const els = document.querySelectorAll('.story .reveal')
   if (!('IntersectionObserver' in window)) {
     els.forEach((el) => el.classList.add('in'))

@@ -3,6 +3,7 @@
 
     <!-- Hero Section -->
     <section id="home" class="hero-pattern relative w-full py-28 lg:py-36 px-4 overflow-hidden border-b border-slate-800 flex flex-col items-center justify-center text-center">
+      <img v-if="cms.hero.image" :src="cms.hero.image" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none" />
 
       <!-- Glowing Ambient Spheres -->
       <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-amber-500/20 rounded-full blur-[150px] pointer-events-none animate-pulse-slow"></div>
@@ -26,14 +27,11 @@
 
         <!-- Main Title -->
         <h1 class="reveal font-moul text-2xl sm:text-4xl lg:text-5xl mb-6 leading-relaxed tracking-wide text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)] text-center" style="--delay:150ms">
-          ថែរក្សាអត្តសញ្ញាណជាតិ <br class="hidden sm:inline" />
-          <span class="shimmer-text text-transparent bg-clip-text">
-            តាមរយៈស្នាដៃសិប្បកម្ម
-          </span>
+          {{ cms.hero.title }}
         </h1>
 
         <p class="reveal text-slate-300 max-w-2xl mx-auto mb-10 text-base sm:text-lg leading-relaxed text-center" style="--delay:300ms">
-          ការរួមបញ្ចូលគ្នារវាងក្បាច់ក្បូរប្រពៃណីបុរាណ និងការរចនាបែបទំនើប ផលិតឡើងយ៉ាងសម្រិតសម្រាំងដោយដៃផ្ទាល់ពីស្ថាបត្យករ និងសិប្បករជំនាញខ្មែរ។
+          {{ cms.hero.subtitle }}
         </p>
 
         <!-- CTA Buttons -->
@@ -278,9 +276,19 @@ import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '@/services/api'
 import { useCartStore } from '@/stores/cart'
+import { loadCmsContent, createCmsContent } from '@/services/cmsService'
 
 const router = useRouter()
 const cart = useCartStore()
+const cms = ref(createCmsContent())
+
+const loadCms = async () => {
+  try {
+    cms.value = await loadCmsContent()
+  } catch (error) {
+    console.error('Failed to load homepage CMS content:', error)
+  }
+}
 
 // ── Categories (from API) ────────────────────────────────────────────────────
 const categories = ref([])
@@ -560,7 +568,7 @@ const observeReveals = () => {
 }
 
 onMounted(async () => {
-  await Promise.all([loadCategories(), loadProducts(1), loadActiveCoupons()])
+  await Promise.all([loadCategories(), loadProducts(1), loadActiveCoupons(), loadCms()])
   await nextTick()
   observeReveals()
 })

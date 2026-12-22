@@ -172,7 +172,7 @@
             <h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-3 mb-1 text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
               Khmer <span class="text-amber-400 font-semibold">Handmade</span>
             </h3>
-            <p class="text-slate-300 text-xs leading-relaxed">ផ្ទះលេខ ១២៣, ផ្លូវព្រះមុនីវង្ស, រាជធានីភ្នំពេញ</p>
+            <p class="text-slate-300 text-xs leading-relaxed">{{ storeAddress }}</p>
           </div>
         </div>
 
@@ -238,6 +238,7 @@ const infos = ref([
     ]
   }
 ])
+const storeAddress = ref('ផ្ទះលេខ ១២៣, ផ្លូវព្រះមុនីវង្ស, រាជធានីភ្នំពេញ')
 
 const form = ref({ name: '', email: '', message: '' })
 const submitted = ref(false)
@@ -285,18 +286,27 @@ const handleSubmit = async () => {
 }
 
 const loadStoreInfo = async () => {
-  try {
-    const res = await api.get('/settings/public')
-    const store = res?.data?.data?.store_info ?? res?.data?.store_info
-    if (!store) return
-    const next = [...infos.value]
-    if (store.address) next[0] = { ...next[0], value: store.address }
-    if (store.phone) next[1] = { ...next[1], value: store.phone }
-    if (store.email) next[2] = { ...next[2], value: store.email }
-    infos.value = next
-  } catch (error) {
-    console.error('Failed to load store contact information:', error)
-  }
+  const [settingsResponse, cmsResponse] = await Promise.all([
+    api.get('/settings/public').catch((error) => {
+      console.error('Failed to load store contact settings:', error)
+      return null
+    }),
+    api.get('/cms').catch((error) => {
+      console.error('Failed to load CMS contact information:', error)
+      return null
+    })
+  ])
+  const store = settingsResponse?.data?.data?.store_info ?? settingsResponse?.data?.store_info ?? {}
+  const cmsContact = cmsResponse?.data?.data?.contact ?? cmsResponse?.data?.contact ?? {}
+  const address = typeof cmsContact.address === 'string' ? cmsContact.address : (store.address || infos.value[0].value)
+  const phone = typeof cmsContact.phone === 'string' ? cmsContact.phone : (store.phone || infos.value[1].value)
+  const email = typeof cmsContact.email === 'string' ? cmsContact.email : (store.email || infos.value[2].value)
+  const next = [...infos.value]
+  next[0] = { ...next[0], value: address }
+  next[1] = { ...next[1], value: phone }
+  next[2] = { ...next[2], value: email }
+  storeAddress.value = address
+  infos.value = next
 }
 
 // ===== Scroll reveal =====

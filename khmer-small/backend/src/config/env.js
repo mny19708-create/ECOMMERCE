@@ -1,7 +1,25 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
-dotenv.config();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// env.js is at backend/src/config/env.js -> backend/.env is 2 levels up
+const candidateEnvPaths = [
+  path.resolve(__dirname, '../../.env'),
+  path.resolve(process.cwd(), '.env'),
+  path.resolve(__dirname, '../../../.env')
+];
+
+const envPath = candidateEnvPaths.find((p) => fs.existsSync(p));
+if (envPath) {
+  dotenv.config({ path: envPath });
+} else {
+  dotenv.config();
+}
 
 const bool = z.enum(['true', 'false']).default('false').transform((v) => v === 'true');
 const emptyToUndef = (v) => (v === '' ? undefined : v);
@@ -29,22 +47,21 @@ const schema = z.object({
   AI_API_URL: z.string().default('https://api.openai.com/v1/chat/completions'),
   AI_MODEL: z.string().default('gpt-4o-mini'),
   // Bakong KHQR – real payment integration
-  BAKONG_ACCOUNT_ID: z.preprocess(emptyToUndef, z.string().optional()),   // e.g. yourshop@acleda
+  BAKONG_ACCOUNT_ID: z.preprocess(emptyToUndef, z.string().optional()),
   BAKONG_MERCHANT_NAME: z.preprocess(emptyToUndef, z.string().max(25).optional()),
   BAKONG_MERCHANT_CITY: z.preprocess(emptyToUndef, z.string().max(15).optional().default('Phnom Penh')),
   BAKONG_ACCESS_TOKEN: z.preprocess(emptyToUndef, z.string().optional()),
   BAKONG_API_URL: z.string().default('https://api-bakong.nbc.gov.kh/v1'),
-  // Wing (and some other banks) share one Bakong ID (e.g. wing_khqr@wing) and route the money to the
-  // real wallet using the "account information" (sub-tag 01) and "acquiring bank" (sub-tag 02) of the QR.
   BAKONG_ACCOUNT_INFO: z.preprocess(emptyToUndef, z.string().max(32).optional()),
   BAKONG_ACQUIRING_BANK: z.preprocess(emptyToUndef, z.string().max(32).optional())
 });
 
 const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
-  // Names and reasons only, never the values.
   console.error('Invalid backend environment configuration:');
-  for (const i of parsed.error.issues) console.error(`  - ${i.path.join('.')}: ${i.message}`);
+  for (const i of parsed.error.issues) {
+    console.error(`  - ${i.path.join('.')}: ${i.message}`);
+  }
   process.exit(1);
 }
 

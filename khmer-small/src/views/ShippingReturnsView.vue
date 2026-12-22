@@ -76,17 +76,9 @@
         </div>
 
         <div class="space-y-4 text-amber-100/80 text-sm sm:text-base leading-relaxed font-light">
-          <p class="flex items-start gap-2">
-            <span class="text-amber-400 font-bold shrink-0 mt-0.5">១.</span>
-            <span><strong>រយៈពេលនៃការដឹកជញ្ជូន៖</strong> សម្រាប់ការបញ្ជាទិញក្នុងរាជធានីភ្នំពេញ គឺប្រើប្រាស់ពេលប្រហែល ១ ទៅ ២ថ្ងៃ។ ចំពោះការដឹកជញ្ជូនទៅកាន់ខេត្ត-ក្រុងនានា នឹងត្រូវចំណាយពេលប្រហែល ២ ទៅ ៤ថ្ងៃ អាស្រ័យលើទីតាំងជាក់ស្តែង។</span>
-          </p>
-          <p class="flex items-start gap-2">
-            <span class="text-amber-400 font-bold shrink-0 mt-0.5">២.</span>
-            <span><strong>តម្លៃសេវាដឹកជញ្ជូន៖</strong> តម្លៃសេវាដឹកជញ្ជូនត្រូវបានគិតគូរដោយផ្អែកលើទម្ងន់ទំនិញ និងចម្ងាយផ្លូវរបស់ក្រុមហ៊ុនដឹកជញ្ជូនដៃគូសហការរបស់យើង។ លោកអ្នកនឹងឃើញតម្លៃសេវាយ៉ាងច្បាស់លាស់មុនពេលបញ្ជាក់ការបញ្ជាទិញ។</span>
-          </p>
-          <p class="flex items-start gap-2">
-            <span class="text-amber-400 font-bold shrink-0 mt-0.5">៣.</span>
-            <span><strong>ការតាមដានការបញ្ជាទិញ៖</strong> បន្ទាប់ពីការបញ្ជាទិញត្រូវបានបញ្ជាក់ លោកអ្នកនឹងទទួលបានសារ ឬលេខកូដតាមដានការដឹកជញ្ជូន ដើម្បីអាចពិនិត្យស្ថានភាពទំនិញបានគ្រប់ពេលវេលា។</span>
+          <p v-for="(paragraph, index) in policyParagraphs" :key="index" class="flex items-start gap-2">
+            <span class="text-amber-400 font-bold shrink-0 mt-0.5">{{ index + 1 }}.</span>
+            <span>{{ paragraph }}</span>
           </p>
         </div>
       </div>
@@ -173,9 +165,17 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { loadCmsContent, createCmsContent } from '@/services/cmsService'
+
+const cms = ref(createCmsContent())
+const policyParagraphs = computed(() => cms.value.policy.split(/\n+/).filter(Boolean))
 
 onMounted(() => {
+  loadCmsContent()
+    .then((content) => { cms.value = content })
+    .catch((error) => console.error('Failed to load shipping policy CMS content:', error))
+
   const els = document.querySelectorAll('.khmer-reveal')
   const io = new IntersectionObserver(
     (entries) => {

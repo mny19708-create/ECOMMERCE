@@ -11,7 +11,7 @@
       <div class="flex items-center gap-3">
         <button 
           @click="saveAllChanges"
-          :disabled="loading"
+          :disabled="loading || !loaded"
           class="bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-amber-600/20 transition active:scale-95 disabled:opacity-60 flex items-center gap-2"
         >
           <span>{{ loading ? 'កំពុងរក្សាទុក...' : 'រក្សាទុកការផ្លាស់ប្តូរ' }}</span>
@@ -132,9 +132,11 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import api from '@/services/api'
+import { cmsDefaults, createCmsContent } from '@/services/cmsService'
 
 const activeTab = ref('hero')
 const loading = ref(false)
+const loaded = ref(false)
 const message = reactive({ text: '', isSuccess: false })
 
 const tabs = [
@@ -145,24 +147,36 @@ const tabs = [
   { id: 'contact', label: 'Contact Us' }
 ]
 
-const cms = reactive({
-  hero: {
-    title: 'ផលិតផលសិប្បកម្មខ្មែរប្រណីត និងសហគមន៍',
-    subtitle: 'គាំទ្រស្នាដៃធ្វើដោយដៃពីសិប្បករខ្មែរទូទាំងប្រទេស',
-    image: '/hero-bg.jpg'
-  },
-  story: {
-    title: 'ប្រវត្តិ និងបេសកកម្មរបស់យើង',
-    content: 'វេទិកា Khmer Handmade ត្រូវបានបង្កើតឡើងដើម្បីលើកកម្ពស់ និងពង្រីកទីផ្សារសិប្បកម្មខ្មែរ...'
-  },
-  faqs: [
-    { question: 'តើផលិតផលទាំងអស់ធ្វើដោយដៃពិតៗដែរឬទេ?', answer: 'បាទ/ចាស! ផលិតផលទាំងអស់គឺធ្វើដោយដៃផ្ទាល់ពីសិប្បករមូលដ្ឋាន។' }
-  ],
-  policy: 'ការដឹកជញ្ជូនក្នុងរាជធានីភ្នំពេញប្រើពេល ១-២ថ្ងៃ និងខេត្តក្រុង ២-៤ថ្ងៃ។',
-  contact: {
-    phone: '+855 12 345 678',
-    email: 'info@khmerhandmade.com',
-    address: 'ផ្ទះលេខ ១២៣, ផ្លូវព្រះមុនីវង្ស, រាជធានីភ្នំពេញ'
+const cms = reactive(createCmsContent())
+
+onMounted(async () => {
+  loading.value = true
+  try {
+    const response = await api.get('/cms')
+    const savedContent = response.data?.data ?? response.data ?? {}
+    Object.assign(cms, createCmsContent(savedContent))
+
+    if (!savedContent.contact) {
+      try {
+        const settingsResponse = await api.get('/settings/public')
+        const store = settingsResponse.data?.data?.store_info ?? settingsResponse.data?.store_info
+        if (store) Object.assign(cms.contact, {
+          phone: store.phone || cmsDefaults.contact.phone,
+          email: store.email || cmsDefaults.contact.email,
+          address: store.address || cmsDefaults.contact.address
+        })
+      } catch (error) {
+        console.error('Failed to load store contact defaults for CMS:', error)
+      }
+    }
+
+    loaded.value = true
+  } catch (error) {
+    console.error('Failed to load CMS content:', error)
+    message.isSuccess = false
+    message.text = 'មិនអាចទាញយកមាតិកាបានទេ។ សូមផ្ទៀងផ្ទាត់ API មុនពេលរក្សាទុក។'
+  } finally {
+    loading.value = false
   }
 })
 
@@ -179,14 +193,13 @@ const saveAllChanges = async () => {
   message.text = ''
 
   try {
-    // ហៅ API បញ្ជូនទិន្នន័យ CMS ទៅកាន់ Laravel Backend (POST /api/admin/cms)
     await api.post('/admin/cms', cms)
     message.isSuccess = true
     message.text = 'រក្សាទុកមាតិកាគេហទំព័របានដោយជោគជ័យ!'
   } catch (err) {
     console.error('Error saving CMS content:', err)
     message.isSuccess = false
-    message.text = 'មិនអាចរក្សាទុកទិន្នន័យបានទេ! (កំពុងរក្សាទុកក្នុង Local State)'
+    message.text = 'មិនអាចរក្សាទុកទិន្នន័យបានទេ។ សូមពិនិត្យសិទ្ធិ និងការភ្ជាប់ API។'
   } finally {
     loading.value = false
     setTimeout(() => { message.text = '' }, 4000)

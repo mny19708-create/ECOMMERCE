@@ -4,9 +4,23 @@ import { env } from './env.js';
 const { Pool } = pg;
 
 function sslOption() {
-  const mode = env.DATABASE_SSL ?? (env.NODE_ENV === 'production' ? 'require' : 'disable');
-  if (mode === 'disable') return false;
-  return { rejectUnauthorized: mode === 'require' };
+  const mode = (
+    env.DATABASE_SSL ?? (env.NODE_ENV === 'production' ? 'require' : 'disable')
+  )
+    .toString()
+    .trim()
+    .toLowerCase();
+
+  if (mode === 'disable' || mode === 'false' || mode === '0') {
+    return false;
+  }
+
+  if (mode === 'require' || mode === 'strict' || mode === 'verify-full') {
+    return { rejectUnauthorized: true };
+  }
+
+  // 'no-verify', 'allow', 'prefer', 'supabase', or fallback SSL
+  return { rejectUnauthorized: false };
 }
 
 export const pool = new Pool({
@@ -14,10 +28,12 @@ export const pool = new Pool({
   ssl: sslOption(),
   max: 10,
   idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 5_000
+  connectionTimeoutMillis: 15_000,
 });
 
-pool.on('error', (error) => console.error('Unexpected PostgreSQL pool error:', error));
+pool.on('error', (error) => {
+  console.error('Unexpected PostgreSQL pool error:', error);
+});
 
 export async function query(text, params = []) {
   return pool.query(text, params);

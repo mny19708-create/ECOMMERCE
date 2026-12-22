@@ -195,36 +195,20 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { loadCmsContent, createCmsContent } from '@/services/cmsService'
 
 const activeFaq = ref(1)
 const searchQuery = ref('')
+const faqs = ref(createCmsContent().faqs.map((faq, index) => ({ ...faq, id: index + 1, num: index + 1 })))
 
-const faqs = ref([
-  {
-    id: 1,
-    num: '១',
-    question: 'តើផលិតផលទាំងអស់នៅលើ Khmer Handmade ជាផលិតផលធ្វើដោយដៃពិតៗដែរឬទេ?',
-    answer: 'បាទ/ចាស! ផលិតផលទាំងអស់នៅលើវេទិការបស់យើង គឺត្រូវបានផលិតឡើងដោយផ្ទាល់ពីដៃសិប្បករសហគមន៍មូលដ្ឋាន ដោយមិនមានការប្រើប្រាស់ម៉ាស៊ីនឧស្សាហកម្មទ្រង់ទ្រាយធំឡើយ ដើម្បីធានាបាននូវភាពប្រណិត និងរក្សានូវកេរដំណែលវប្បធម៌ខ្មែរ។'
-  },
-  {
-    id: 2,
-    num: '២',
-    question: 'តើការដឹកជញ្ជូនទំនិញត្រូវចំណាយពេលប៉ុន្មានថ្ងៃ និងគិតថ្លៃសេវាដូចម្ដេច?',
-    answer: 'សម្រាប់ការដឹកជញ្ជូនក្នុងរាជធានីភ្នំពេញ ប្រើប្រាស់ពេលប្រហែល ១ ទៅ ២ថ្ងៃ និងតាមខេត្ត-ក្រុងនានាប្រើពេលពី ២ ទៅ ៤ថ្ងៃ។ ចំពោះតម្លៃសេវាដឹកជញ្ជូនគឺគិតតាមទីតាំងជាក់ស្តែងរបស់ក្រុមហ៊ុនដឹកជញ្ជូនដៃគូសហការរបស់យើង។'
-  },
-  {
-    id: 3,
-    num: '៣',
-    question: 'តើខ្ញុំអាចកុម្ម៉ង់ធ្វើផលិតផលតាមទំហំ ឬម៉ូដពិសេសបានដែរឬទេ?',
-    answer: 'បាន! លោកអ្នកអាចទំនាក់ទំនងមកកាន់ពួកយើងផ្ទាល់ ឬតាមរយៈទំព័រទំនាក់ទំនង ដើម្បីស្នើសុំឱ្យសិប្បកររបស់យើងរៀបចំផលិតផលតាមការចង់បានរបស់អ្នក (Custom Made)។'
-  },
-  {
-    id: 4,
-    num: '៤',
-    question: 'តើប្រាក់ចំណូលពីការលក់ទំនិញបានទៅអ្នកណាខ្លះ?',
-    answer: 'ចំណូលភាគច្រើនលើសលប់ពីការលក់ គឺត្រូវបង្វិលជូនផ្ទាល់ទៅដល់ដៃសិប្បករ និងគ្រួសារសហគមន៍មូលដ្ឋាន ដើម្បីជួយទ្រទ្រង់ជីវភាព និងលើកកម្ពស់ការអភិរក្សសិប្បកម្មបុរាណ។'
+const loadFaqs = async () => {
+  try {
+    const cms = await loadCmsContent()
+    faqs.value = cms.faqs.map((faq, index) => ({ ...faq, id: index + 1, num: index + 1 }))
+  } catch (error) {
+    console.error('Failed to load FAQ CMS content:', error)
   }
-])
+}
 
 const toggleFaq = (id) => {
   activeFaq.value = activeFaq.value === id ? null : id
@@ -240,6 +224,7 @@ const filteredFaqs = computed(() => {
 })
 
 onMounted(() => {
+  loadFaqs()
   const els = document.querySelectorAll('.khmer-reveal')
   const io = new IntersectionObserver(
     (entries) => {

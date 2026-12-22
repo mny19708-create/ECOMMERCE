@@ -32,6 +32,27 @@ npm run dev
 
 Health check: `http://localhost:8000/api/health`
 
+## Deploy the API on Render with Supabase
+
+1. In Supabase, create a project and open **Connect**. Copy the **Session pooler** connection string (port `5432`) for IPv4-compatible hosting. Replace its password placeholder with the database password from the Supabase project. Do not commit this URL or share it publicly.
+2. In Render, create a **Web Service** from this repository and set:
+   - Root Directory: `khmer-small/backend`
+   - Build Command: `npm install`
+   - Start Command: `npm start`
+3. Add these environment variables in the Render service settings:
+   - `NODE_ENV=production`
+   - `DATABASE_URL` = the Supabase Session pooler connection string
+   - `DATABASE_SSL=require`
+   - `JWT_SECRET` = a unique random secret of at least 32 characters
+   - `CLIENT_ORIGIN` = the deployed frontend origin (no trailing slash)
+   - `APP_URL` = the deployed frontend URL (used for password-reset links)
+   - `TRUST_PROXY=1`
+   - `EXPOSE_DEV_CODES=false`
+   - `RATE_LIMIT_DISABLED=false`
+4. Deploy the service and check `https://<your-render-service>.onrender.com/api/health`.
+   The backend applies `backend/database/schema.sql` when it starts. Create the first admin through the Render Shell with `npm run admin:create -- "Admin Name" admin@example.com "A-strong-password"`; do not use a sample production password.
+5. For the frontend deployment, set `VITE_API_URL=https://<your-render-service>.onrender.com/api` and `VITE_USE_MOCK=false`. Add the frontend's deployed origin to `CLIENT_ORIGIN` in Render and redeploy the API.
+
 ## 4. Configure and start the frontend
 Open a second terminal in the project root:
 
