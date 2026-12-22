@@ -28,7 +28,9 @@ app.use(helmet());
 app.use(cors({ origin: clientOrigins, credentials: true }));
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', globalLimiter);
-
+app.get('/', (req, res) => {
+  res.json({ success: true, service: 'khmer-small-api', status: 'ok' });
+});
 app.get('/api/health', (_req, res) => res.json({ success: true, message: 'Khmer Handmade API is running', database: 'PostgreSQL' }));
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/admin/2fa', authLimiter, twoFactorRoutes); // before /api/admin: it is how an admin completes 2FA
