@@ -65,7 +65,8 @@ const menu = [
   { to: '/admin/promotions', label: '🎁 បញ្ចុះតម្លៃ (Promotions)', permission: 'promotions' },
   { to: '/admin/cms', label: '📝 គ្រប់គ្រងមាតិកា (CMS)', permission: 'cms' },
   { to: '/admin/staff', label: '🧑‍💼 គ្រប់គ្រងបុគ្គលិក (Staff)', adminOnly: true },
-  { to: '/admin/settings', label: '⚙️ ការកំណត់ប្រព័ន្ធ', adminOnly: true }
+  { to: '/admin/settings', label: '⚙️ ការកំណត់ប្រព័ន្ធ', adminOnly: true },
+  { to: '/admin/reports', label: '📈 របាយការណ៍ (Reports)', permission: 'dashboard' },
 ]
 // Staff only see assigned modules; the router guard and API enforce the same permissions.
 const visibleMenu = computed(() => menu.filter((m) => {

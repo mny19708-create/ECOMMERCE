@@ -40,6 +40,7 @@ import AdminLogin from '@/views/admin/LoginView.vue'
 import TwoFactorView from '@/views/admin/TwoFactorView.vue'
 import ForgotPasswordView from '@/views/admin/ForgotPasswordView.vue'
 import ResetPasswordView from '@/views/admin/ResetPasswordView.vue'
+import AdminReport from '@/views/admin/AdminReport.vue'
 
 const routes = [
   // --- Home & Main Products ---
@@ -98,7 +99,8 @@ const routes = [
       { path: 'promotions', name: 'admin-promotions', component: ManagePromotions, meta: { permission: 'promotions' } },
       { path: 'cms', name: 'admin-cms', component: ManageCMS, meta: { permission: 'cms' } },
       { path: 'settings', name: 'admin-settings', component: ManageSettings, meta: { roles: ['admin'] } },
-      { path: 'staff', name: 'admin-staff', component: ManageStaff, meta: { roles: ['admin'] } }
+      { path: 'staff', name: 'admin-staff', component: ManageStaff, meta: { roles: ['admin'] } },
+      { path: 'reports', name: 'admin-reports', component: AdminReport, meta: { permission: 'dashboard' } },
     ]
   },
 
