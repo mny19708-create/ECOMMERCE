@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="border-b border-slate-800 pb-4">
       <h1 class="text-2xl font-black tracking-wide text-amber-400 flex items-center gap-2">
-        <span>⚙️</span> ការកំណត់ប្រព័ន្ធ (Settings)
+        <span><img src="https://api.iconify.design/lucide/settings.svg?color=%23ffb800" width="30" alt="" style="display:inline"></span> ការកំណត់ប្រព័ន្ធ (Settings)
       </h1>
       <p class="text-xs text-slate-400 mt-1">កំណត់ព័ត៌មានហាង, គណនី Admin, Payment, និង Shipping Gateway ឱ្យបានត្រឹមត្រូវ</p>
     </div>
@@ -20,7 +20,7 @@
             ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow-lg shadow-amber-500/5 font-bold' 
             : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'"
         >
-          <span class="text-base">{{ s.icon }}</span>
+          <img :src="iconUrl(s.icon)" width="20" alt="">
           <span>{{ s.label }}</span>
         </button>
       </div>
@@ -32,7 +32,7 @@
         <!-- Store Info Section -->
         <div v-if="activeMenu === 'store'" class="space-y-4">
           <h2 class="text-lg font-bold text-amber-400 border-b border-slate-800 pb-3 flex items-center gap-2">
-            🏪 ព័ត៌មានហាង (Store Info)
+            <img src="https://api.iconify.design/lucide/store.svg?color=%23ffb800" width="20" alt="" style="display:inline"> ព័ត៌មានហាង (Store Info)
           </h2>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1.5">ឈ្មោះហាង</label>
@@ -73,7 +73,7 @@
         <!-- Admin Profile Section -->
         <div v-else-if="activeMenu === 'profile'" class="space-y-4">
           <h2 class="text-lg font-bold text-amber-400 border-b border-slate-800 pb-3">
-            👤 ប្រវត្តិរូប Admin
+            <img src="https://api.iconify.design/lucide/user.svg?color=%23ffb800" width="20" alt="" style="display:inline"> ប្រវត្តិរូប Admin
           </h2>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1.5">ឈ្មោះអ្នកប្រើប្រាស់</label>
@@ -91,7 +91,7 @@
         <!-- Roles & Permissions Section -->
         <div v-else-if="activeMenu === 'roles'" class="space-y-4">
           <h2 class="text-lg font-bold text-amber-400 border-b border-slate-800 pb-3">
-            🔑 គ្រប់គ្រងសិទ្ធិប្រើប្រាស់ (Users & Roles)
+            <img src="https://api.iconify.design/lucide/key-round.svg?color=%23ffb800" width="20" alt="" style="display:inline"> គ្រប់គ្រងសិទ្ធិប្រើប្រាស់ (Users & Roles)
           </h2>
           <p class="text-xs text-slate-400">ជ្រើសបុគ្គលិក រួចកំណត់ផ្នែកដែលអាចចូលប្រើបាន។ Admin នៅតែមានសិទ្ធិពេញលេញ។</p>
           <div>
@@ -118,7 +118,7 @@
         <!-- Payment Gateway Section -->
         <div v-else-if="activeMenu === 'payment'" class="space-y-4">
           <h2 class="text-lg font-bold text-amber-400 border-b border-slate-800 pb-3">
-            💳 ការកំណត់ទូទាត់ប្រាក់ (Payment Gateway)
+            <img src="https://api.iconify.design/lucide/credit-card.svg?color=%23ffb800" width="20" alt="" style="display:inline"> ការកំណត់ទូទាត់ប្រាក់ (Payment Gateway)
           </h2>
           <p class="text-xs text-slate-400">ជ្រើសរើសវិធីទូទាត់ដែលអតិថិជនអាចប្រើនៅ Checkout។ ត្រូវបើកយ៉ាងតិចមួយវិធី។</p>
           <div class="space-y-3">
@@ -140,7 +140,7 @@
         <!-- Shipping Gateway Section -->
         <div v-else-if="activeMenu === 'shipping'" class="space-y-4">
           <h2 class="text-lg font-bold text-amber-400 border-b border-slate-800 pb-3">
-            🚚 ការកំណត់ដឹកជញ្ជូន (Shipping Gateway)
+            <img src="https://api.iconify.design/lucide/truck.svg?color=%23ffb800" width="20" alt="" style="display:inline"> ការកំណត់ដឹកជញ្ជូន (Shipping Gateway)
           </h2>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1.5">ថ្លៃសេវាដឹកជញ្ជូនស្តង់ដារ ($)</label>
@@ -193,14 +193,18 @@ const permissionOptions = [
   { id: 'customers', label: 'អតិថិជន' },
   { id: 'reviews', label: 'មតិយោបល់' },
   { id: 'promotions', label: 'ប្រូម៉ូសិន' },
-  { id: 'cms', label: 'មាតិកាគេហទំព័រ (CMS)' }
+  { id: 'cms', label: 'មាតិកាគេហទំព័រ (CMS)' },
+  { id: 'settings', label: 'ការកំណត់ប្រព័ន្ធ' },
+  { id: 'reports', label: 'របាយការណ៍ និងវិភាគ' }
 ]
+const iconUrl = (name) => `https://api.iconify.design/lucide/${name}.svg?color=%23ffb800`
+
 const settingsMenu = [
-  { id: 'store', label: 'ព័ត៌មានហាង (Store Info)', icon: '🏪' },
-  { id: 'profile', label: 'ប្រវត្តិរូប Admin', icon: '👤' },
-  { id: 'roles', label: 'សិទ្ធិប្រើប្រាស់ (Roles)', icon: '🔑' },
-  { id: 'payment', label: 'ការកំណត់ទូទាត់ប្រាក់', icon: '💳' },
-  { id: 'shipping', label: 'ការកំណត់ដឹកជញ្ជូន', icon: '🚚' }
+  { id: 'store', label: 'ព័ត៌មានហាង (Store Info)', icon: 'store' },
+  { id: 'profile', label: 'ប្រវត្តិរូប Admin', icon: 'user' },
+  { id: 'roles', label: 'សិទ្ធិប្រើប្រាស់ (Roles)', icon: 'key-round' },
+  { id: 'payment', label: 'ការកំណត់ទូទាត់ប្រាក់', icon: 'credit-card' },
+  { id: 'shipping', label: 'ការកំណត់ដឹកជញ្ជូន', icon: 'truck' }
 ]
 
 const loadShippingFee = async () => {

@@ -246,16 +246,16 @@ onMounted(load)
       </p>
       <section v-if="tab === 'sales'" class="cards">
         <div class="stat main">
-          <i>💰</i><span>ចំណូលសរុប</span><strong>{{ money(revenue) }}</strong>
+          <i><img src="https://api.iconify.design/lucide/dollar-sign.svg?color=%23ffb800" width="20" alt=""></i><span>ចំណូលសរុប</span><strong>{{ money(revenue) }}</strong>
         </div>
         <div class="stat">
-          <i>🧾</i><span>ចំនួន Order</span><strong>{{ filtered.length }}</strong>
+          <i><img src="https://api.iconify.design/lucide/receipt.svg?color=%23ffb800" width="20" alt=""></i><span>ចំនួន Order</span><strong>{{ filtered.length }}</strong>
         </div>
         <div class="stat">
-          <i>📊</i><span>មធ្យមក្នុងមួយ Order</span><strong>{{ money(average) }}</strong>
+          <i><svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></svg></i><span>មធ្យមក្នុងមួយ Order</span><strong>{{ money(average) }}</strong>
         </div>
         <div class="stat">
-          <i>✖</i><span>Order បានបោះបង់</span><strong>{{ filtered.length - valid.length }}</strong>
+          <i><img src="https://api.iconify.design/lucide/circle-x.svg?color=%23ffb800" width="20" alt=""></i><span>Order បានបោះបង់</span><strong>{{ filtered.length - valid.length }}</strong>
         </div>
       </section>
 
@@ -363,4 +363,5 @@ tbody tr:hover { background: #ffb8000d; }
   input { background: #fff; }
   .no-print { display: none; }
 }
+.stat svg { width: 20px; height: 20px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; }
 </style>

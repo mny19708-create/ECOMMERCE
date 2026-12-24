@@ -23,7 +23,8 @@
           class="sidebar-item"
           active-class="sidebar-active"
         >
-          <span>{{ item.label }}</span>
+          <span><img :src="iconUrl(item.icon)" width="18" alt="" style="display:inline; margin-right:8px">
+{{ item.label }}</span>
         </router-link>
       </nav>
     </div>
@@ -34,13 +35,13 @@
         to="/"
         class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs text-amber-100/70 hover:bg-amber-600/10 transition"
       >
-        <span>🌐 មើលគេហទំព័រ</span>
+        <span><img :src="iconUrl('globe')" width="18" alt="" style="display:inline; margin-right:8px"> មើលគេហទំព័រ</span>
       </router-link>
       <button
         @click="handleLogout"
         class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-red-400 hover:bg-red-500/10 transition"
       >
-        <span>🚪 ចាកចេញពីប្រព័ន្ធ</span>
+        <span><img :src="iconUrl('log-out')" width="18" alt="" style="display:inline; margin-right:8px"> ចាកចេញពីប្រព័ន្ធ</span>
       </button>
     </div>
 
@@ -55,18 +56,20 @@ import { useAuthStore } from '@/stores/auth'
 const router = useRouter()
 const auth = useAuthStore()
 
+const iconUrl = (name) => `https://api.iconify.design/lucide/${name}.svg?color=%23ffb800`
+
 const menu = [
-  { to: '/admin/dashboard', label: '📊 ផ្ទាំងគ្រប់គ្រង (Dashboard)', permission: 'dashboard' },
-  { to: '/admin/products', label: '🛍️ គ្រប់គ្រងផលិតផល', permission: 'products' },
-  { to: '/admin/categories', label: '📂 គ្រប់គ្រងប្រភេទ', permission: 'categories' },
-  { to: '/admin/orders', label: '📦 ការបញ្ជាទិញ (Orders)', permission: 'orders' },
-  { to: '/admin/customers', label: '👥 អតិថិជន (Customers)', permission: 'customers' },
-  { to: '/admin/reviews', label: '⭐ មតិយោបល់ (Reviews)', permission: 'reviews' },
-  { to: '/admin/promotions', label: '🎁 បញ្ចុះតម្លៃ (Promotions)', permission: 'promotions' },
-  { to: '/admin/cms', label: '📝 គ្រប់គ្រងមាតិកា (CMS)', permission: 'cms' },
-  { to: '/admin/staff', label: '🧑‍💼 គ្រប់គ្រងបុគ្គលិក (Staff)', adminOnly: true },
-  { to: '/admin/settings', label: '⚙️ ការកំណត់ប្រព័ន្ធ', adminOnly: true },
-  { to: '/admin/reports', label: '📈 របាយការណ៍ (Reports)', permission: 'dashboard' },
+  { to: '/admin/dashboard', icon: 'layout-dashboard', label: 'ផ្ទាំងគ្រប់គ្រង (Dashboard)', permission: 'dashboard' },
+  { to: '/admin/products', icon: 'package', label: 'គ្រប់គ្រងផលិតផល', permission: 'products' },
+  { to: '/admin/categories', icon: 'folder', label: 'គ្រប់គ្រងប្រភេទ', permission: 'categories' },
+  { to: '/admin/orders', icon: 'package-check', label: 'ការបញ្ជាទិញ (Orders)', permission: 'orders' },
+  { to: '/admin/customers', icon: 'users', label: 'អតិថិជន (Customers)', permission: 'customers' },
+  { to: '/admin/reviews', icon: 'star', label: 'មតិយោបល់ (Reviews)', permission: 'reviews' },
+  { to: '/admin/promotions', icon: 'gift', label: 'បញ្ចុះតម្លៃ (Promotions)', permission: 'promotions' },
+  { to: '/admin/cms', icon: 'file-text', label: 'គ្រប់គ្រងមាតិកា (CMS)', permission: 'cms' },
+  { to: '/admin/staff', icon: 'briefcase', label: 'គ្រប់គ្រងបុគ្គលិក (Staff)', adminOnly: true },
+  { to: '/admin/settings', icon: 'settings', label: 'ការកំណត់ប្រព័ន្ធ', adminOnly: true },
+  { to: '/admin/reports', icon: 'chart-column', label: 'របាយការណ៍ (Reports)', permission: 'dashboard' },
 ]
 // Staff only see assigned modules; the router guard and API enforce the same permissions.
 const visibleMenu = computed(() => menu.filter((m) => {

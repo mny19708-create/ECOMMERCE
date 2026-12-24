@@ -3,7 +3,7 @@
   <div class="p-6 max-w-5xl mx-auto space-y-6 font-khmer bg-[#0D0B08] min-h-screen text-amber-50">
     <div class="border-b border-amber-600/20 pb-4 flex items-center justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-bold text-white">🧑‍💼 គ្រប់គ្រងបុគ្គលិក (Staff)</h1>
+        <h1 class="text-2xl font-bold text-white"><img src="https://api.iconify.design/lucide/users.svg?color=%23ffb800" width="24" alt="" class="inline mr-2"> គ្រប់គ្រងបុគ្គលិក (Staff)</h1>
         <p class="text-xs text-amber-200/60 mt-1">សិទ្ធិចូលប្រើផ្នែករបស់ Staff ត្រូវបានកំណត់ដោយ Admin នៅក្នុង System Settings។</p>
       </div>
       <button @click="openCreate" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 hover:bg-amber-400">+ បន្ថែមបុគ្គលិក</button>
@@ -15,14 +15,23 @@
     <div class="bg-[#15120D] border border-amber-600/30 rounded-2xl overflow-x-auto">
       <table class="w-full text-left text-xs">
         <thead class="text-amber-300/70 border-b border-amber-600/20">
-          <tr><th class="p-4">ឈ្មោះ</th><th class="p-4">អ៊ីមែល</th><th class="p-4">ស្ថានភាព</th><th class="p-4 text-right">សកម្មភាព</th></tr>
+          <tr><th class="p-4">ឈ្មោះ</th><th class="p-4">អ៊ីមែល</th><th class="p-4">តួនាទី (Role)</th><th class="p-4">ស្ថានភាព</th><th class="p-4 text-right">សកម្មភាព</th></tr>
         </thead>
         <tbody class="divide-y divide-amber-600/10">
-          <tr v-if="loading"><td colspan="4" class="p-6 text-center text-amber-200/60">កំពុងផ្ទុក...</td></tr>
-          <tr v-else-if="!staff.length"><td colspan="4" class="p-6 text-center text-amber-200/60">មិនទាន់មានបុគ្គលិកទេ</td></tr>
+          <tr v-if="loading"><td colspan="5" class="p-6 text-center text-amber-200/60">កំពុងផ្ទុក...</td></tr>
+          <tr v-else-if="!staff.length"><td colspan="5" class="p-6 text-center text-amber-200/60">មិនទាន់មានបុគ្គលិកទេ</td></tr>
           <tr v-for="s in staff" :key="s.id" class="hover:bg-amber-500/5">
             <td class="p-4 font-semibold text-white">{{ s.full_name }}</td>
             <td class="p-4 text-amber-200">{{ s.email }}</td>
+            <td class="p-4">
+              <span v-if="!getSections(s)" class="text-amber-200/40">គ្មានទិន្នន័យ</span>
+              <span v-else-if="!getSections(s).length" class="text-amber-200/40">មិនទាន់កំណត់</span>
+              <div v-else class="flex flex-wrap gap-1">
+                <span v-for="name in getSections(s)" :key="name" class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-amber-500/10 text-amber-300 border-amber-500/30">
+                  {{ name }}
+                </span>
+              </div>
+            </td>
             <td class="p-4">
               <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border"
                 :class="s.is_active ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-red-500/10 text-red-300 border-red-500/30'">
@@ -86,12 +95,30 @@ const load = async () => {
   errorMsg.value = ''
   try {
     staff.value = unwrapList(await api.get('/admin/staff'))
+    console.log('staff fields:', Object.keys(staff.value[0] ?? {}))
   } catch (err) {
     staff.value = []
     errorMsg.value = msg(err, 'មិនអាចទាញបញ្ជីបុគ្គលិកបានទេ!')
   } finally {
     loading.value = false
   }
+}
+
+// សិទ្ធិដែល Admin បានធីកក្នុង Settings > Roles
+const SECTION_LABELS = {
+  dashboard: 'Dashboard', products: 'ផលិតផល', categories: 'ប្រភេទ', orders: 'ការបញ្ជាទិញ',
+  customers: 'អតិថិជន', reviews: 'មតិយោបល់', promotions: 'ប្រូម៉ូសិន', cms: 'CMS',
+}
+
+// ត្រឡប់ null បើ API មិនបានផ្ញើសិទ្ធិមក
+const getSections = (s) => {
+  let p = s.permissions ?? s.allowed_sections ?? s.sections
+  if (typeof p === 'string') {
+    try { p = JSON.parse(p) } catch { p = p.split(',') }
+  }
+  if (!p) return null
+  const keys = Array.isArray(p) ? p : Object.keys(p).filter((k) => p[k])
+  return keys.map((k) => SECTION_LABELS[k] ?? k)
 }
 
 const resetForm = () => Object.assign(form, { name: '', email: '', phone: '', password: '' })

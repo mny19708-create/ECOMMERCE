@@ -30,7 +30,7 @@
       <div v-if="auth.isAdmin" class="bg-[#15120D] border border-amber-600/30 hover:border-amber-400/60 p-6 rounded-2xl shadow-xl transition-all duration-300 group">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs text-amber-200/70 uppercase font-semibold">ចំណូលសរុប (Total Sales)</span>
-          <span class="text-amber-400 text-lg group-hover:scale-110 transition-transform">💰</span>
+          <span class="text-amber-400 text-lg group-hover:scale-110 transition-transform"><img src="https://api.iconify.design/lucide/dollar-sign.svg?color=%23ffb800" width="24" alt=""></span>
         </div>
         <h2 class="text-3xl font-extrabold text-amber-400 tracking-wide">${{ money(stats.total_revenue) }}</h2>
       </div>
@@ -39,7 +39,7 @@
       <div class="bg-[#15120D] border border-amber-600/30 hover:border-amber-400/60 p-6 rounded-2xl shadow-xl transition-all duration-300 group">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs text-amber-200/70 uppercase font-semibold">ការកុម្ម៉ង់ (Total Orders)</span>
-          <span class="text-amber-400 text-lg group-hover:scale-110 transition-transform">📦</span>
+          <span class="text-amber-400 text-lg group-hover:scale-110 transition-transform"><img src="https://api.iconify.design/lucide/shopping-cart.svg?color=%23ffb800" width="24" alt=""></span>
         </div>
         <h2 class="text-3xl font-extrabold text-white tracking-wide">{{ stats.total_orders ?? 0 }}</h2>
       </div>
@@ -48,7 +48,7 @@
       <div class="bg-[#15120D] border border-amber-600/30 hover:border-amber-400/60 p-6 rounded-2xl shadow-xl transition-all duration-300 group">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs text-amber-200/70 uppercase font-semibold">ផលិតផល (Products)</span>
-          <span class="text-amber-400 text-lg group-hover:scale-110 transition-transform">🛍️</span>
+          <span class="text-amber-400 text-lg group-hover:scale-110 transition-transform"><img src="https://api.iconify.design/lucide/package.svg?color=%23ffb800" width="24" alt=""></span>
         </div>
         <h2 class="text-3xl font-extrabold text-white tracking-wide">{{ stats.total_products ?? 0 }}</h2>
       </div>
@@ -57,7 +57,7 @@
       <div class="bg-[#15120D] border border-amber-600/30 hover:border-amber-400/60 p-6 rounded-2xl shadow-xl transition-all duration-300 group">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs text-amber-200/70 uppercase font-semibold">អតិថិជន (Customers)</span>
-          <span class="text-amber-400 text-lg group-hover:scale-110 transition-transform">👥</span>
+          <span class="text-amber-400 text-lg group-hover:scale-110 transition-transform"><img src="https://api.iconify.design/lucide/users.svg?color=%23ffb800" width="24" alt=""></span>
         </div>
         <h2 class="text-3xl font-extrabold text-white tracking-wide">{{ stats.total_users ?? 0 }}</h2>
       </div>
@@ -71,27 +71,27 @@
       </h3>
       <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
         <router-link to="/admin/products" class="p-3.5 bg-amber-500/5 hover:bg-amber-500/15 border border-amber-600/30 rounded-xl text-center transition group">
-          <span class="text-xl block mb-1 group-hover:scale-110 transition-transform">🏷️</span>
+          <span class="text-xl block mb-1 group-hover:scale-110 transition-transform"><img src="https://api.iconify.design/lucide/package.svg?color=%23ffb800" width="24" alt=""></span>
           <span class="text-xs font-bold text-amber-100">ផលិតផល</span>
         </router-link>
         <router-link to="/admin/orders" class="p-3.5 bg-amber-500/5 hover:bg-amber-500/15 border border-amber-600/30 rounded-xl text-center transition group">
-          <span class="text-xl block mb-1 group-hover:scale-110 transition-transform">📑</span>
+          <span class="text-xl block mb-1 group-hover:scale-110 transition-transform"><img src="https://api.iconify.design/lucide/file-text.svg?color=%23ffb800" width="24" alt=""></span>
           <span class="text-xs font-bold text-amber-100">ការកុម្ម៉ង់</span>
         </router-link>
         <router-link v-if="auth.isAdmin" to="/admin/categories" class="p-3.5 bg-amber-500/5 hover:bg-amber-500/15 border border-amber-600/30 rounded-xl text-center transition group">
-          <span class="text-xl block mb-1 group-hover:scale-110 transition-transform">🗂️</span>
+          <span class="text-xl block mb-1 group-hover:scale-110 transition-transform"><img src="https://api.iconify.design/lucide/folder.svg?color=%23ffb800" width="24" alt=""></span>
           <span class="text-xs font-bold text-amber-100">ប្រភេទ</span>
         </router-link>
         <router-link to="/admin/customers" class="p-3.5 bg-amber-500/5 hover:bg-amber-500/15 border border-amber-600/30 rounded-xl text-center transition group">
-          <span class="text-xl block mb-1 group-hover:scale-110 transition-transform">👤</span>
+          <span class="text-xl block mb-1 group-hover:scale-110 transition-transform"><img src="https://api.iconify.design/lucide/users.svg?color=%23ffb800" width="24" alt=""></span>
           <span class="text-xs font-bold text-amber-100">អតិថិជន</span>
         </router-link>
         <router-link v-if="auth.isAdmin" to="/admin/promotions" class="p-3.5 bg-amber-500/5 hover:bg-amber-500/15 border border-amber-600/30 rounded-xl text-center transition group">
-          <span class="text-xl block mb-1 group-hover:scale-110 transition-transform">🎟️</span>
+          <span class="text-xl block mb-1 group-hover:scale-110 transition-transform"><img src="https://api.iconify.design/lucide/ribbon.svg?color=%23ffb800" width="24" alt=""></span>
           <span class="text-xs font-bold text-amber-100">ប្រូម៉ូសិន</span>
         </router-link>
         <router-link v-if="auth.isAdmin" to="/admin/settings" class="p-3.5 bg-amber-500/5 hover:bg-amber-500/15 border border-amber-600/30 rounded-xl text-center transition group">
-          <span class="text-xl block mb-1 group-hover:scale-110 transition-transform">⚙️</span>
+          <span class="text-xl block mb-1 group-hover:scale-110 transition-transform"><img src="https://api.iconify.design/lucide/settings.svg?color=%23ffb800" width="24" alt=""></span>
           <span class="text-xs font-bold text-amber-100">ការកំណត់</span>
         </router-link>
       </div>
