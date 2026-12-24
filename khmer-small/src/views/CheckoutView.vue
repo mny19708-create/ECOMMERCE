@@ -314,7 +314,7 @@
       v-if="showInvoiceModal && (selectedPayment !== 'khqr' || invoicePaid)"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md transition-all duration-300"
     >
-      <div class="bg-[#15120D] border border-amber-500/50 rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative text-amber-50 font-khmer overflow-hidden animate-scale-up print-area">
+      <div id="invoice" class="bg-[#15120D] border border-amber-500/50 rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative text-amber-50 font-khmer overflow-hidden animate-scale-up print-area">
         
         <!-- Top Decor -->
         <div class="text-center space-y-1 mb-6 border-b border-amber-600/30 pb-4">
@@ -765,7 +765,7 @@ const closeInvoiceModal = () => {
 .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(217, 119, 6, 0.4); border-radius: 4px; }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(245, 158, 11, 0.8); }
 
-@media print {
+/* @media print {
   body * { visibility: hidden; }
   .print-area, .print-area * { visibility: visible; }
   .print-area {
@@ -777,5 +777,32 @@ const closeInvoiceModal = () => {
     color: black !important;
   }
   .no-print { display: none !important; }
+} */
+
+@media print {
+  @page { margin: 12mm; }
+
+  /* បង្ហាញតែវិក្កយបត្រ */
+  body * { visibility: hidden; }
+  #invoice, #invoice * { visibility: visible; }
+  #invoice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  /* អក្សរខ្មៅច្បាស់ */
+  #invoice * {
+    color: #000 !important;
+    -webkit-text-fill-color: #000 !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+    background: transparent !important;
+  }
 }
+
 </style>

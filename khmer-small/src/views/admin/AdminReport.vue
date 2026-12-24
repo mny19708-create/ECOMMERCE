@@ -8,6 +8,7 @@ const TOKEN_KEY = 'token' // ឈ្មោះ token ក្នុង localStorage
 const CANCELLED = ['cancelled', 'canceled'] // status ដែលមិនគិតជាចំណូល
 
 const orders = ref([])
+const serverTotal = ref(0)
 const loading = ref(false)
 const error = ref('')
 const from = ref('')
@@ -37,6 +38,7 @@ async function load() {
     const token = localStorage.getItem(TOKEN_KEY)
     const base = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
     const { data } = await axios.get(base + ORDERS_PATH, {
+      params: { limit: 500 }, // backend ផ្ញើអតិបរមា ៥០០
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
     console.log('orders response:', JSON.stringify(data).slice(0, 1500))
@@ -44,6 +46,7 @@ async function load() {
       .find(Array.isArray)
     if (!list) throw new Error('ទម្រង់ទិន្នន័យមិនត្រូវ')
     orders.value = list
+    serverTotal.value = data?.meta?.total ?? list.length
   } catch (e) {
     error.value = e.response?.data?.message ?? e.message
   } finally {
@@ -83,65 +86,121 @@ const topProducts = computed(() => {
   return Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 5)
 })
 
+// របាយការណ៍ទាំង ៤
+const TABS = [
+  { key: 'sales', label: 'Sales report', title: 'របាយការណ៍ការលក់' },
+  { key: 'order', label: 'Order report', title: 'របាយការណ៍ Order' },
+  { key: 'product', label: 'Product report', title: 'របាយការណ៍ផលិតផល' },
+  { key: 'customer', label: 'Customer report', title: 'របាយការណ៍អតិថិជន' },
+]
+const tab = ref('sales')
+const current = computed(() => TABS.find((t) => t.key === tab.value))
+
+const salesRows = computed(() => {
+  const map = {}
+  for (const o of valid.value) {
+    const d = day(getDate(o)) || '-'
+    map[d] ??= { count: 0, total: 0 }
+    map[d].count++
+    map[d].total += getTotal(o)
+  }
+  return Object.entries(map)
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([d, v]) => [d, v.count, money(v.total), money(v.total / v.count)])
+})
+
+const orderRows = computed(() =>
+  filtered.value.map((o) => [getId(o), day(getDate(o)), getCustomer(o), getStatus(o), money(getTotal(o))]),
+)
+
+const productRows = computed(() => {
+  const map = {}
+  for (const o of valid.value) {
+    for (const item of o.items ?? o.orderItems ?? o.order_items ?? []) {
+      const name = item.product?.name ?? item.product_name ?? item.name ?? 'មិនស្គាល់'
+      const qty = Number(item.quantity ?? item.qty ?? 1)
+      const price = Number(item.price ?? item.unit_price ?? item.price_at_purchase ?? item.product?.price ?? 0)
+      map[name] ??= { qty: 0, total: 0 }
+      map[name].qty += qty
+      map[name].total += qty * price
+    }
+  }
+  return Object.entries(map)
+    .sort((a, b) => b[1].qty - a[1].qty)
+    .map(([name, v], i) => [i + 1, name, v.qty, money(v.total)])
+})
+
+const customerRows = computed(() => {
+  const map = {}
+  for (const o of valid.value) {
+    const key = o.user_id ?? o.user?.id ?? o.user?._id ?? o.guest_phone ?? getCustomer(o)
+    map[key] ??= { name: getCustomer(o), count: 0, total: 0, last: '' }
+    map[key].count++
+    map[key].total += getTotal(o)
+    const d = day(getDate(o))
+    if (d > map[key].last) map[key].last = d
+  }
+  return Object.values(map)
+    .sort((a, b) => b.total - a.total)
+    .map((v, i) => [i + 1, v.name, v.count, money(v.total), v.last])
+})
+
+const table = computed(
+  () =>
+    ({
+      sales: { headers: ['កាលបរិច្ឆេទ', 'ចំនួន Order', 'ចំណូល', 'មធ្យម'], rows: salesRows.value },
+      order: { headers: ['ID', 'កាលបរិច្ឆេទ', 'អតិថិជន', 'ស្ថានភាព', 'សរុប'], rows: orderRows.value },
+      product: { headers: ['#', 'ផលិតផល', 'ចំនួនលក់', 'ចំណូល'], rows: productRows.value },
+      customer: { headers: ['#', 'អតិថិជន', 'ចំនួន Order', 'ចំណាយសរុប', 'ទិញចុងក្រោយ'], rows: customerRows.value },
+    })[tab.value],
+)
+
+// បង្ហាញ ៥០ ជួរក្នុងមួយទំព័រ
+const PER_PAGE = 50
+const page = ref(1)
+const totalPages = computed(() => Math.max(1, Math.ceil(table.value.rows.length / PER_PAGE)))
+const rows = computed(() => table.value.rows.slice((page.value - 1) * PER_PAGE, page.value * PER_PAGE))
+watch([tab, from, to, orders], () => (page.value = 1))
+
 function exportCsv() {
   // ការពារ Excel មិនឱ្យអានអត្ថបទជារូបមន្ត
   const cell = (v) => {
-    let s = String(v ?? '')
-    if (/^[=+\-@]/.test(s)) s = "'" + s
-    return `"${s.replace(/"/g, '""')}"`
+    let t = String(v ?? '')
+    if (/^[=+\-@]/.test(t)) t = "'" + t
+    return `"${t.replace(/"/g, '""')}"`
   }
-  const rows = [
-    ['Order ID', 'Date', 'Customer', 'Status', 'Total'],
-    ...filtered.value.map((o) => [getId(o), day(getDate(o)), getCustomer(o), getStatus(o), getTotal(o)]),
-  ]
-  const csv = '\uFEFF' + rows.map((r) => r.map(cell).join(',')).join('\n')
+  const csv = '\uFEFF' + [table.value.headers, ...table.value.rows].map((r) => r.map(cell).join(',')).join('\n')
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
-  a.download = 'sales-report.csv'
+  a.download = `${tab.value}-report.csv`
   a.click()
   URL.revokeObjectURL(url)
 }
 
-// បោះពុម្ពតែតារាងបញ្ជី Order (មិនយក sidebar និងកាត)
-const listTable = ref(null)
-
-// បង្ហាញ ៥០ order ក្នុងមួយទំព័រ
-const PER_PAGE = 50
-const page = ref(1)
-const printing = ref(false)
-const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / PER_PAGE)))
-const rows = computed(() =>
-  printing.value
-    ? filtered.value
-    : filtered.value.slice((page.value - 1) * PER_PAGE, page.value * PER_PAGE),
-)
-watch([from, to, orders], () => (page.value = 1))
-
-async function print() {
-  if (!listTable.value) return
-  // បង្ហាញគ្រប់ជួរមួយភ្លែត ដើម្បីបោះពុម្ពទាំងអស់
-  printing.value = true
-  await nextTick()
-  const tableHtml = listTable.value.outerHTML
-  printing.value = false
+// បោះពុម្ពតែតារាងរបស់ report ដែលកំពុងបើក
+function print() {
+  const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const line = (cells, tag) => `<tr>${cells.map((c) => `<${tag}>${esc(c)}</${tag}>`).join('')}</tr>`
   const frame = document.createElement('iframe')
   frame.style.cssText = 'position:fixed;width:0;height:0;border:0'
   document.body.appendChild(frame)
   const win = frame.contentWindow
   win.document.write(`
     <meta charset="utf-8">
-    <title>បញ្ជី Order</title>
+    <title>${current.value.title}</title>
     <style>
       body { font-family: 'Khmer OS Battambang', 'Noto Sans Khmer', sans-serif; color: #111; }
       h2 { text-align: center; }
       table { width: 100%; border-collapse: collapse; font-size: 12px; }
       th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; }
-      th:last-child, td:last-child { text-align: right; }
       tr { break-inside: avoid; }
     </style>
-    <h2>បញ្ជី Order</h2>
-    ${tableHtml}
+    <h2>${current.value.title}</h2>
+    <table>
+      <thead>${line(table.value.headers, 'th')}</thead>
+      <tbody>${table.value.rows.map((r) => line(r, 'td')).join('')}</tbody>
+    </table>
   `)
   win.document.close()
   win.onafterprint = () => frame.remove()
@@ -156,15 +215,21 @@ onMounted(load)
   <div class="report">
     <header class="head">
       <div>
-        <h1>របាយការណ៍ការលក់</h1>
+        <h1>{{ current.title }}</h1>
         <p class="sub">ទិដ្ឋភាពរួមនៃចំណូល Order និងផលិតផល</p>
       </div>
       <div class="actions no-print">
-        <button class="btn ghost" @click="exportCsv" :disabled="!filtered.length">⬇ Export CSV</button>
+        <button class="btn ghost" @click="exportCsv" :disabled="!table.rows.length">⬇ Export CSV</button>
         <button class="btn ghost" @click="print">🖨 បោះពុម្ពបញ្ជី</button>
         <button class="btn gold" @click="load" :disabled="loading">↻ ទាញថ្មី</button>
       </div>
     </header>
+
+    <nav class="tabs no-print">
+      <button v-for="t in TABS" :key="t.key" class="btn" :class="tab === t.key ? 'gold' : 'ghost'" @click="tab = t.key">
+        {{ t.label }}
+      </button>
+    </nav>
 
     <div class="filters no-print">
       <label>ពីថ្ងៃ <input v-model="from" type="date" /></label>
@@ -176,7 +241,10 @@ onMounted(load)
     <div v-else-if="error" class="panel state error">⚠ មានបញ្ហា៖ {{ error }}</div>
 
     <template v-else>
-      <section class="cards">
+      <p v-if="serverTotal > orders.length" class="warn">
+        ⚠ បង្ហាញតែ {{ orders.length }} ក្នុងចំណោម {{ serverTotal }} order ដូច្នេះតួលេខសរុបមិនពេញលេញ
+      </p>
+      <section v-if="tab === 'sales'" class="cards">
         <div class="stat main">
           <i>💰</i><span>ចំណូលសរុប</span><strong>{{ money(revenue) }}</strong>
         </div>
@@ -191,8 +259,8 @@ onMounted(load)
         </div>
       </section>
 
-      <section class="grid">
-        <div class="panel">
+      <section v-if="tab === 'sales' || tab === 'product'" class="grid">
+        <div v-if="tab === 'sales'" class="panel">
           <h2>ចំណូលប្រចាំថ្ងៃ</h2>
           <p v-if="!daily.length" class="empty">គ្មានទិន្នន័យ</p>
           <div v-for="row in daily" :key="row.date" class="bar-row">
@@ -201,7 +269,7 @@ onMounted(load)
             <b>{{ money(row.total) }}</b>
           </div>
         </div>
-        <div class="panel">
+        <div v-if="tab === 'product'" class="panel">
           <h2>ផលិតផលលក់ដាច់ ៥</h2>
           <p v-if="!topProducts.length" class="empty">គ្មានទិន្នន័យ</p>
           <div v-for="([name, qty], i) in topProducts" :key="name" class="product">
@@ -213,25 +281,24 @@ onMounted(load)
       </section>
 
       <section class="panel table-wrap">
-        <h2>បញ្ជី Order</h2>
-        <table ref="listTable">
+        <h2>{{ current.title }}</h2>
+        <table>
           <thead>
-            <tr><th>ID</th><th>កាលបរិច្ឆេទ</th><th>អតិថិជន</th><th>ស្ថានភាព</th><th class="num">សរុប</th></tr>
+            <tr><th v-for="h in table.headers" :key="h">{{ h }}</th></tr>
           </thead>
           <tbody>
-            <tr v-for="o in rows" :key="getId(o)">
-              <td class="id">#{{ String(getId(o)).slice(-6) }}</td>
-              <td>{{ day(getDate(o)) }}</td>
-              <td>{{ getCustomer(o) }}</td>
-              <td><span class="badge" :class="getStatus(o)">{{ getStatus(o) }}</span></td>
-              <td class="num">{{ money(getTotal(o)) }}</td>
+            <tr v-for="(r, i) in rows" :key="tab + page + '-' + i">
+              <td v-for="(c, j) in r" :key="j">
+                <span v-if="tab === 'order' && j === 3" class="badge" :class="c">{{ c }}</span>
+                <template v-else>{{ c }}</template>
+              </td>
             </tr>
-            <tr v-if="!filtered.length"><td colspan="5" class="empty">គ្មាន Order</td></tr>
+            <tr v-if="!rows.length"><td :colspan="table.headers.length" class="empty">គ្មានទិន្នន័យ</td></tr>
           </tbody>
         </table>
         <div v-if="totalPages > 1" class="pager no-print">
           <button class="btn ghost" @click="page--" :disabled="page === 1">‹ មុន</button>
-          <span>ទំព័រ {{ page }} / {{ totalPages }} (សរុប {{ filtered.length }})</span>
+          <span>ទំព័រ {{ page }} / {{ totalPages }} (សរុប {{ table.rows.length }})</span>
           <button class="btn ghost" @click="page++" :disabled="page === totalPages">បន្ទាប់ ›</button>
         </div>
       </section>
@@ -244,6 +311,8 @@ onMounted(load)
   --bg: #0f172a; --panel: #10182b; --line: #1e293b; --gold: #ffb800; --text: #e2e8f0; --muted: #94a3b8;
   background: var(--bg); color: var(--text); min-height: 100vh; padding: 28px; border-radius: 16px;
 }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.warn { color: #fbbf24; font-size: 13px; }
 .head, .actions, .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .head { justify-content: space-between; margin-bottom: 20px; }
 h1 { font-size: 26px; font-weight: 700; margin: 0; }
